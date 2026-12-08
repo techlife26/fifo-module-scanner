@@ -175,7 +175,41 @@
   if (mode === "IN" || mode === "OUT") {
     startScanner();
   }
-</script>
+window.addEventListener("message", function(event) {
+  if (event.data && event.data.type === "FIFO_POST_TEST") {
+    document.getElementById("message").innerText =
+      event.data.ok
+        ? "BERJAYA! POST tersambung ke Apps Script."
+        : "GAGAL! POST tidak berjaya.";
+  }
+});
+
+function testPostConnection() {
+  const iframe = document.createElement("iframe");
+  iframe.name = "fifoPostTestFrame";
+  iframe.style.display = "none";
+  document.body.appendChild(iframe);
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = APPS_SCRIPT_URL;
+  form.target = "fifoPostTestFrame";
+
+  const input = document.createElement("input");
+  input.type = "hidden";
+  input.name = "action";
+  input.value = "PING";
+
+  form.appendChild(input);
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+
+  document.getElementById("message").innerText =
+    "Sedang menguji sambungan POST...";
+}
+
+testPostConnection();</script>
 
 </body>
 </html>
