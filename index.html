@@ -185,7 +185,7 @@ startScanner();
              data.type === "FIFO_ERROR") {
     document.getElementById("message").innerText =
       data.ok ? data.message : "GAGAL: " + data.message;
-  } else { document.getElementById("message").innerText = "RESPON TIDAK DIKENALI: " + JSON.stringify(data);
+  }
 });
   function loginOperator() {
   const operatorID =
