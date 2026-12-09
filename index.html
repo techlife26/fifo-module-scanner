@@ -157,6 +157,7 @@ function submitData() {
   });
 }
   window.addEventListener("message", function(event) {
+    console.log("POST MESSAGE:", event.origin, event.data);
   const data = event.data;
 
   if (!data || typeof data !== "object") return;
