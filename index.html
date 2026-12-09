@@ -69,7 +69,17 @@
 
   <p id="qrResult">QR belum discan</p>
 
-  <input id="operator" placeholder="Masukkan Operator ID">
+  <div id="loginBox">
+  <input id="loginID" placeholder="Masukkan Operator ID">
+
+  <input id="loginPIN"
+    type="password"
+    inputmode="numeric"
+    maxlength="6"
+    placeholder="Masukkan PIN 6 digit">
+
+  <button onclick="loginOperator()">LOGIN</button>
+  </div>
 
   <button onclick="submitData()">SUBMIT</button>
 
@@ -122,68 +132,118 @@
     });
   }
 
-  function submitData() {
-    const operator =
-      document.getElementById("operator").value.trim();
-
-    if (!scannedQR || !operator) {
-      document.getElementById("message").innerText =
-        "Sila scan QR dan isi Operator ID.";
-      return;
-    }
-
-    if (APPS_SCRIPT_URL.indexOf("/exec") === -1) {
-      document.getElementById("message").innerText =
-        "URL Apps Script belum dimasukkan.";
-      return;
-    }
-
+function submitData() {
+  const operator = window.fifoSessionToken;
+  
+  if (!operator) {
     document.getElementById("message").innerText =
-      "Sedang menghantar transaksi...";
-
-    window.fifoResult = function(result) {
-      document.getElementById("message").innerText =
-        result.ok ? result.message : "GAGAL: " + result.message;
-
-      if (result.ok) {
-        scannedQR = "";
-        document.getElementById("qrResult").innerText =
-          "QR belum discan";
-        document.getElementById("operator").value = "";
-      }
-    };
-
-    const query = new URLSearchParams({
-      api: "1",
-      callback: "fifoResult",
-      qrText: scannedQR,
-      operator: operator,
-      mode: mode
-    });
-
-    const script = document.createElement("script");
-    script.src = APPS_SCRIPT_URL + "?" + query.toString();
-
-    script.onerror = function() {
-      document.getElementById("message").innerText =
-        "Gagal menghubungi Apps Script.";
-    };
-
-    document.body.appendChild(script);
+      "Sila LOGIN dahulu.";
+    return;
   }
 
-  if (mode === "IN" || mode === "OUT") {
-    startScanner();
-  }
-window.addEventListener("message", function(event) {
-  if (event.data && event.data.type === "FIFO_POST_TEST") {
+  if (!scannedQR) {
     document.getElementById("message").innerText =
-      event.data.ok
-        ? event.data.message
-        : "GAGAL! POST tidak berjaya.";
+      "Sila scan QR dahulu.";
+    return;
+  }
+
+  document.getElementById("message").innerText =
+    "Sedang menghantar transaksi...";
+
+  sendPost({
+    action: "SCAN",
+    token: operator,
+    qrText: scannedQR,
+    mode: mode
+  });
+}
+  window.addEventListener("message", function(event) {
+  const data = event.data;
+
+  if (!data || typeof data !== "object") return;
+
+  if (data.type === "FIFO_POST_TEST") {
+    document.getElementById("message").innerText =
+      data.ok ? data.message : "GAGAL POST.";
+
+  } else if (data.type === "FIFO_LOGIN_RESULT") {
+    if (data.ok) {
+      window.fifoSessionToken = data.token;
+
+      document.getElementById("loginBox").style.display = "none";
+
+document.getElementById("message").innerText =
+  "LOGIN BERJAYA. Sila scan QR.";
+
+startScanner();
+    } else {
+      document.getElementById("message").innerText =
+        "LOGIN GAGAL: " + data.message;
+    }
+
+  } else if (data.type === "FIFO_SCAN_RESULT" ||
+             data.type === "FIFO_ERROR") {
+    document.getElementById("message").innerText =
+      data.ok ? data.message : "GAGAL: " + data.message;
   }
 });
+  function loginOperator() {
+  const operatorID =
+    document.getElementById("loginID").value.trim();
 
+  const pin =
+    document.getElementById("loginPIN").value.trim();
+
+  if (!operatorID || !pin) {
+    document.getElementById("message").innerText =
+      "Sila masukkan Operator ID dan PIN.";
+    return;
+  }
+
+  if (!/^\d{6}$/.test(pin)) {
+    document.getElementById("message").innerText =
+      "PIN mesti 6 digit.";
+    return;
+  }
+
+  sendPost({
+    action: "LOGIN",
+    operatorID: operatorID,
+    pin: pin
+  });
+
+  document.getElementById("message").innerText =
+    "Sedang mengesahkan login...";
+}
+
+function sendPost(data) {
+  let frame = document.getElementById("fifoPostFrame");
+
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.id = "fifoPostFrame";
+    frame.name = "fifoPostFrame";
+    frame.style.display = "none";
+    document.body.appendChild(frame);
+  }
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = APPS_SCRIPT_URL;
+  form.target = "fifoPostFrame";
+
+  Object.keys(data).forEach(function(key) {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = key;
+    input.value = data[key];
+    form.appendChild(input);
+  });
+
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+}
 function testPostConnection() {
   const iframe = document.createElement("iframe");
   iframe.name = "fifoPostTestFrame";
@@ -209,7 +269,7 @@ function testPostConnection() {
     "Sedang menguji sambungan POST...";
 }
 
-testPostConnection();</script>
+</script>
 
 </body>
 </html>
