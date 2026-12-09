@@ -179,7 +179,7 @@ window.addEventListener("message", function(event) {
   if (event.data && event.data.type === "FIFO_POST_TEST") {
     document.getElementById("message").innerText =
       event.data.ok
-        ? "BERJAYA! POST tersambung ke Apps Script."
+        ? event.data.message
         : "GAGAL! POST tidak berjaya.";
   }
 });
