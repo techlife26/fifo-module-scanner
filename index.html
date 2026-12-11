@@ -184,10 +184,33 @@ function submitData() {
     }
 
   } else if (data.type === "FIFO_SCAN_RESULT" ||
-             data.type === "FIFO_ERROR") {
-    document.getElementById("message").innerText =
-      data.ok ? data.message : "GAGAL: " + data.message;
+           data.type === "FIFO_ERROR") {
+
+  const msg = document.getElementById("message");
+
+  if (data.ok) {
+    msg.innerText = "✅ BERJAYA: " + data.message;
+    msg.style.color = "#16a34a";
+    msg.style.backgroundColor = "#dcfce7";
+    msg.style.border = "2px solid #16a34a";
+
+  } else if (data.message.includes("FIFO VIOLATION")) {
+    msg.innerText = "🚨 FIFO VIOLATION!\n" + data.message;
+    msg.style.color = "#dc2626";
+    msg.style.backgroundColor = "#fee2e2";
+    msg.style.border = "3px solid #dc2626";
+
+  } else {
+    msg.innerText = "GAGAL: " + data.message;
+    msg.style.color = "#dc2626";
+    msg.style.backgroundColor = "#fee2e2";
+    msg.style.border = "2px solid #dc2626";
   }
+
+  msg.style.padding = "15px";
+  msg.style.borderRadius = "12px";
+  msg.style.whiteSpace = "pre-line";
+}
 });
   function loginOperator() {
   const operatorID =
