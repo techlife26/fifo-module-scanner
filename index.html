@@ -149,10 +149,20 @@ modeTitle.innerText =
   mode === "OUT" ? "MODULE OUT" :
   "INVALID LINK";
 
-modeTitle.style.color =
+modeTitle.style.color = "#ffffff";
+
+modeTitle.style.backgroundColor =
   mode === "IN" ? "#16a34a" :
   mode === "OUT" ? "#2563eb" :
   "#dc2626";
+
+modeTitle.style.display = "block";
+modeTitle.style.width = "fit-content";
+modeTitle.style.margin = "0 auto";
+modeTitle.style.padding = "12px 25px";
+modeTitle.style.borderRadius = "10px";
+modeTitle.style.textAlign = "center";
+modeTitle.style.fontWeight = "bold";
 
   function startScanner() {
     if (mode !== "IN" && mode !== "OUT") return;
