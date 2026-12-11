@@ -132,9 +132,9 @@ function playAlertSound() {
   const now = fifoAudio.currentTime;
 
   gain.gain.setValueAtTime(0, now);
-  gain.gain.setValueAtTime(0.3, now + 0.05);
+  gain.gain.setValueAtTime(0.7, now + 0.05);
   gain.gain.setValueAtTime(0, now + 0.20);
-  gain.gain.setValueAtTime(0.3, now + 0.30);
+  gain.gain.setValueAtTime(0.7, now + 0.30);
   gain.gain.setValueAtTime(0, now + 0.48);
 
   oscillator.start(now);
