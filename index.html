@@ -100,6 +100,46 @@
   const mode = (params.get("mode") || "").toUpperCase();
 
   let scannedQR = "";
+  let fifoAudio = null;
+
+function prepareAudio() {
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) return;
+
+  if (!fifoAudio) {
+    fifoAudio = new AudioContextClass();
+  }
+
+  if (fifoAudio.state === "suspended") {
+    fifoAudio.resume();
+  }
+}
+
+function playAlertSound() {
+  if (!fifoAudio || fifoAudio.state !== "running") return;
+
+  const oscillator = fifoAudio.createOscillator();
+  const gain = fifoAudio.createGain();
+
+  oscillator.connect(gain);
+  gain.connect(fifoAudio.destination);
+
+  oscillator.frequency.value = 880;
+  oscillator.type = "sine";
+
+  const now = fifoAudio.currentTime;
+
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.setValueAtTime(0.3, now + 0.05);
+  gain.gain.setValueAtTime(0, now + 0.20);
+  gain.gain.setValueAtTime(0.3, now + 0.30);
+  gain.gain.setValueAtTime(0, now + 0.48);
+
+  oscillator.start(now);
+  oscillator.stop(now + 0.5);
+}
   let scanner = null;
 
   document.getElementById("mode").innerText =
@@ -195,6 +235,7 @@ function submitData() {
     msg.style.border = "2px solid #16a34a";
 
   } else if (data.message.includes("FIFO VIOLATION")) {
+    playAlertSound();
     msg.innerText = "🚨 FIFO VIOLATION!\n" + data.message;
     msg.style.color = "#dc2626";
     msg.style.backgroundColor = "#fee2e2";
@@ -213,6 +254,7 @@ function submitData() {
 }
 });
   function loginOperator() {
+    prepareAudio();
   const operatorID =
     document.getElementById("loginID").value.trim();
 
