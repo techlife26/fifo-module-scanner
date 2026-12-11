@@ -142,10 +142,17 @@ function playAlertSound() {
 }
   let scanner = null;
 
-  document.getElementById("mode").innerText =
-    mode === "IN" ? "MODULE IN" :
-    mode === "OUT" ? "MODULE OUT" :
-    "INVALID LINK";
+  const modeTitle = document.getElementById("mode");
+
+modeTitle.innerText =
+  mode === "IN" ? "MODULE IN" :
+  mode === "OUT" ? "MODULE OUT" :
+  "INVALID LINK";
+
+modeTitle.style.color =
+  mode === "IN" ? "#16a34a" :
+  mode === "OUT" ? "#2563eb" :
+  "#dc2626";
 
   function startScanner() {
     if (mode !== "IN" && mode !== "OUT") return;
